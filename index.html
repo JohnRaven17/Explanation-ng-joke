@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MealMate Explained 🐴</title>
+<style>
+  :root {
+    --red:    #b51f1f;
+    --gold:   #f5a623;
+    --dark:   #2a0a0a;
+    --light:  #fff9f0;
+    --card:   #ffffff;
+    --border: rgba(181,31,31,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #fdf6ee;
+    color: #2a1010;
+    line-height: 1.7;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: linear-gradient(135deg, var(--red) 0%, #8f1818 100%);
+    color: white;
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .topbar-title { font-size: 1.3rem; font-weight: 800; letter-spacing: 1px; }
+  .topbar-sub   { font-size: 0.85rem; opacity: 0.8; margin-top: 2px; }
+  .topbar-badge {
+    background: var(--gold);
+    color: var(--red);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  /* ── TOC SIDEBAR ── */
+  .layout { display: flex; gap: 0; }
+  .sidebar {
+    width: 240px;
+    min-width: 240px;
+    background: white;
+    border-right: 2px solid var(--border);
+    padding: 24px 16px;
+    position: sticky;
+    top: 67px;
+    height: calc(100vh - 67px);
+    overflow-y: auto;
+  }
+  .sidebar h3 {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+  .toc-link {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #5a2020;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .toc-link:hover { background: #fdeaea; color: var(--red); }
+
+  /* ── MAIN CONTENT ── */
+  .content {
+    flex: 1;
+    max-width: 860px;
+    padding: 40px 48px 80px;
+  }
+
+  /* ── COVER CARD ── */
+  .cover-card {
+    background: linear-gradient(135deg, var(--red) 0%, #7a1010 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 44px 36px;
+    text-align: center;
+    margin-bottom: 36px;
+    box-shadow: 0 12px 0 #5a0a0a, 0 16px 40px rgba(181,31,31,0.4);
+  }
+  .cover-title { font-size: 2rem; font-weight: 900; margin-bottom: 10px; }
+  .cover-sub   { font-size: 1.1rem; opacity: 0.85; margin-bottom: 8px; }
+  .cover-tag   { background: rgba(255,255,255,0.15); display: inline-block; padding: 6px 20px; border-radius: 20px; font-size: 0.9rem; margin-top: 8px; }
+
+  /* ── SECTION HEADERS ── */
+  .sec-header {
+    background: var(--gold);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin: 32px 0 16px;
+    box-shadow: 0 6px 0 #d28c1c;
+  }
+  .sec-icon { font-size: 1.2rem; font-weight: 900; color: var(--red); }
+  .sec-sub  { font-size: 0.85rem; color: rgba(181,31,31,0.75); margin-top: 4px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── HEADINGS ── */
+  .doc-h1 { font-size: 1.8rem; color: var(--red); margin: 32px 0 12px; border-bottom: 3px solid var(--gold); padding-bottom: 8px; }
+  .doc-h2 { font-size: 1.25rem; color: var(--red); margin: 24px 0 10px; padding-left: 12px; border-left: 4px solid var(--gold); }
+  .doc-h3 { font-size: 1.05rem; color: #7a2020; margin: 16px 0 8px; }
+  .doc-p  { color: #3a1818; margin: 8px 0; }
+  .doc-li {
+    list-style: none;
+    padding: 5px 0 5px 22px;
+    position: relative;
+    color: #4a1818;
+  }
+  .doc-li::before { content: "✦"; position: absolute; left: 0; color: var(--gold); font-size: 0.7rem; top: 8px; }
+
+  /* ── INFO ROWS ── */
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 8px 0;
+    box-shadow: 0 3px 0 var(--border);
+  }
+  .info-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .info-text { font-size: 0.93rem; color: #3a1010; line-height: 1.6; }
+
+  /* ── DONKEY BOX ── */
+  .donkey-box {
+    background: #fff3cd;
+    border: 2px solid #f5a623;
+    border-left: 6px solid #f5a623;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 0.93rem;
+    color: #7a5500;
+    line-height: 1.6;
+  }
+
+  /* ── TWO COLUMN ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 10px 0;
+  }
+  .col-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 0.88rem;
+    color: #3a1010;
+    line-height: 1.6;
+    box-shadow: 0 4px 0 var(--border);
+  }
+
+  /* ── GLOSSARY ── */
+  .glossary-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    border-bottom: 1px solid #fdeaea;
+    padding: 10px 0;
+  }
+  .g-term {
+    min-width: 180px;
+    font-weight: 800;
+    color: var(--red);
+    font-size: 0.93rem;
+  }
+  .g-def { color: #4a2020; font-size: 0.9rem; line-height: 1.5; }
+
+  /* ── DATA TABLE ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.88rem;
+  }
+  .data-table th {
+    background: var(--red);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 700;
+  }
+  .data-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #fdeaea;
+    color: #3a1010;
+    vertical-align: top;
+  }
+  .data-table tr:nth-child(even) td { background: #fffaf5; }
+  .data-table tr:hover td { background: #fdeaea; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .content { padding: 24px 20px 60px; }
+    .topbar  { padding: 14px 20px; }
+    .topbar-badge { display: none; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">🐴 MealMate Explained</div>
+    <div class="topbar-sub">Complete Code Guide · Donkey Edition</div>
+  </div>
+  <div class="topbar-badge">🇵🇭 MealMate Docs</div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR TOC -->
+  <nav class="sidebar">
+    <h3>Contents</h3>
+    <a class="toc-link" href="#what">🌐 What is MealMate?</a>
+    <a class="toc-link" href="#files">📁 The Files</a>
+    <a class="toc-link" href="#structure">🏗️ HTML Structure</a>
+    <a class="toc-link" href="#css">🎨 The CSS Files</a>
+    <a class="toc-link" href="#js">⚡ The JavaScript</a>
+    <a class="toc-link" href="#section-switcher">1. Section Switcher</a>
+    <a class="toc-link" href="#auth">2. Auth Logic</a>
+    <a class="toc-link" href="#meals">3. MEALS Array</a>
+    <a class="toc-link" href="#bmi">4. BMI Calculator</a>
+    <a class="toc-link" href="#gallery">5. Food Gallery</a>
+    <a class="toc-link" href="#particles">6. Particles</a>
+    <a class="toc-link" href="#darkmode">7. Dark Mode</a>
+    <a class="toc-link" href="#profile">8. User Profile</a>
+    <a class="toc-link" href="#ticker">9. Ticker</a>
+    <a class="toc-link" href="#email">10. Email Export</a>
+    <a class="toc-link" href="#localstorage">💾 localStorage</a>
+    <a class="toc-link" href="#features">✅ Feature Status</a>
+    <a class="toc-link" href="#glossary">🐴 Glossary</a>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+<div class="cover-card">
+  <div class="cover-title">🍽️  MealMate</div>
+  <div class="cover-sub">Smart Money · Smart Food</div>
+  <div class="cover-tag">Complete Code Explanation — Explained Like You&#x27;re a Donkey 🐴</div>
+</div>
+<span id="what"></span>
+<div class="sec-header">
+  <div class="sec-icon">🌐  WHAT IS MEALMATE?</div>
+  <div class="sec-sub">The Big Picture</div>
+</div>
+<p class="doc-p">MealMate is a Filipino meal planning website. You open it in a browser, log in, fill in your body details, and it tells you what Filipino food to eat based on your BMI, fitness goal, and budget.</p>
+<p class="doc-p">Think of it like a smart tindahan (store) that knows your diet. You walk in, tell it your weight and how much money you have, and it hands you a full week of Filipino meals perfectly matched to your body.</p>
+<div class="info-row"><span class="info-icon">🎯</span><span class="info-text">Purpose: Help Filipinos eat healthy within their budget, using BMI science and real Filipino food.</span></div>
+<div class="info-row"><span class="info-icon">👤</span><span class="info-text">Who is it for? Students, working Pinoys, budget-conscious families who want to eat right without spending too much.</span></div>
+<div class="info-row"><span class="info-icon">💡</span><span class="info-text">How it works: You sign up → enter height/weight/budget → get a personalized Filipino meal plan + 7-day schedule.</span></div>
+<span id="files"></span>
+<div class="sec-header">
+  <div class="sec-icon">📁  THE FILES</div>
+  <div class="sec-sub">What each file does — and why it exists</div>
+</div>
+<p class="doc-p">MealMate is made of 4 files. Think of them like parts of a restaurant:</p>
+<div class="two-col">
+  <div class="col-card">📄 index.html<br>The entire restaurant — the building, the menu, the kitchen, the cashier. Everything is inside this one file.</div>
+  <div class="col-card">🎨 mealmate.css<br>The interior design team. They make everything look pretty — colors, sizes, spacing, layout.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">💫 Animations.css<br>The special effects crew. They handle things that move — slides, fades, floats, pulses.</div>
+  <div class="col-card">🔧 compatibility.css<br>The fixer. It makes sure the website looks the same on all screen sizes and old browsers.</div>
+</div>
+<div class="donkey-box">🐴 <strong>Donkey Says:</strong> Donkey explanation: index.html is the donkey. The CSS files are its saddle, hat, and shoes. Without the donkey nothing moves. Without the accessories it looks plain and sad.</div>
+<span id="structure"></span>
+<div class="sec-header">
+  <div class="sec-icon">🏗️  HOW index.html IS STRUCTURED</div>
+  <div class="sec-sub">The skeleton of the website</div>
+</div>
+<p class="doc-p">The HTML file is organized into two invisible &quot;rooms&quot; that are shown or hidden depending on whether you&#x27;re logged in. Only one room is visible at a time.</p>
+<h2 class="doc-h2">Room 1 — The Auth Section (Login/Signup)</h2>
+<p class="doc-p">This is the first thing you see. It has a gold background, a red phone-style form card, and two text fields. This is where you create an account or log in.</p>
+<li class="doc-li">The left side shows big italic text: &quot;MORE EASIER!&quot; with two pill-shaped labels (FOOD, BUDGETING)</li>
+<li class="doc-li">The right side is the form card — tilted slightly, with gold input fields</li>
+<li class="doc-li">When you sign up, your account gets saved to your browser&#x27;s localStorage</li>
+<li class="doc-li">After login, this room disappears and Room 2 appears</li>
+<h2 class="doc-h2">Room 2 — The App Section (The Actual Website)</h2>
+<p class="doc-p">This is the main website. It only appears after you log in. It has 7 parts, stacked vertically like floors in a building:</p>
+<li class="doc-li">🧭 Navbar — the top bar with logo, navigation links, and buttons</li>
+<li class="doc-li">🦸 Hero — the big image section with &quot;Eat Well, Budget Better&quot; heading</li>
+<li class="doc-li">📣 Ticker — the scrolling banner that loops keywords like FOOD, BUDGETING, GOALS</li>
+<li class="doc-li">🧮 BMI Calculator — the main feature, where you enter your body stats</li>
+<li class="doc-li">🖼️ Food Gallery — a grid of 45+ Filipino food photos you can click</li>
+<li class="doc-li">⭐ Features / Why MealMate — 4 cards explaining what the app does</li>
+<li class="doc-li">📊 Stats Strip — shows 45+ meals, ₱150 budget, 3 fitness goals</li>
+<li class="doc-li">📣 CTA Band — a call-to-action button to scroll back to the calculator</li>
+<li class="doc-li">🦶 Footer — links and copyright info</li>
+<span id="css"></span>
+<div class="sec-header">
+  <div class="sec-icon">🎨  THE CSS FILES</div>
+  <div class="sec-sub">How the website gets its look</div>
+</div>
+<h2 class="doc-h2">What is CSS?</h2>
+<p class="doc-p">CSS is the instruction sheet that tells each HTML element how to look. If HTML is the skeleton, CSS is the skin, clothes, and makeup.</p>
+<h2 class="doc-h2">mealmate.css — The Main Stylesheet</h2>
+<li class="doc-li">Sets the color system using CSS variables (--red, --gold, --text, etc.)</li>
+<li class="doc-li">Defines dark mode colors — when [data-theme=&quot;dark&quot;] is on the &lt;html&gt; tag, all colors switch</li>
+<li class="doc-li">Styles the navbar (gradient, scallop bottom edge, logo, buttons)</li>
+<li class="doc-li">Styles the hero section (background image, text sizing, buttons)</li>
+<li class="doc-li">Styles the BMI calculator panel, metric cards, meal cards, weekly table</li>
+<li class="doc-li">Styles the gallery grid, feature cards, stats strip, footer</li>
+<li class="doc-li">The floating food emoji particles</li>
+<li class="doc-li">The scrolling ticker banner</li>
+<h2 class="doc-h2">Animations.css — The Movement File</h2>
+<li class="doc-li">float: makes elements gently bob up and down</li>
+<li class="doc-li">pulse: makes things slightly grow and shrink rhythmically</li>
+<li class="doc-li">slideIn: elements that slide in from below when you scroll to them</li>
+<li class="doc-li">pageFadeIn: the whole page fades in when it loads</li>
+<li class="doc-li">Mobile responsive rules — hides or resizes things on small screens</li>
+<h2 class="doc-h2">compatibility.css — The Fixer</h2>
+<li class="doc-li">Repeats critical styles with !important so they cannot be overridden by browser defaults</li>
+<li class="doc-li">Copies the navbar scallop so it works even if mealmate.css fails to load</li>
+<li class="doc-li">Mobile breakpoints to stack elements vertically on small screens</li>
+<div class="info-row"><span class="info-icon">🎨</span><span class="info-text">Color System: The whole site uses --red (#B51F1F) and --gold (#F5A623) as the two main colors. Everything is either red, gold, or white. Dark mode swaps backgrounds to near-black (#180808) and keeps the gold accents.</span></div>
+<span id="js"></span>
+<div class="sec-header">
+  <div class="sec-icon">⚡  THE JAVASCRIPT</div>
+  <div class="sec-sub">The brain of the website — what makes it actually work</div>
+</div>
+<p class="doc-p">All the JavaScript lives inside one &lt;script&gt; tag at the bottom of index.html. It is split into clear sections. Here is every section explained:</p>
+<span id="section-switcher"></span>
+<h2 class="doc-h2">1. 🔀 Section Switcher</h2>
+<p class="doc-p">Two functions control which &quot;room&quot; you see:</p>
+<p class="doc-p">showAuth()  — shows the login page, hides the app</p>
+<p class="doc-p">showApp()   — shows the app, hides the login page</p>
+<p class="doc-p">When showApp() runs, it also calls loadUserProfile() (to show your name in the navbar) and initApp() (to build the gallery and start the particles). These only run once thanks to the _appInited flag.</p>
+<div class="donkey-box">🐴 <strong>Donkey Says:</strong> Donkey explanation: showAuth() is the bouncer who turns you away. showApp() is the bouncer who lets you in after checking your ID.</div>
+<span id="auth"></span>
+<h2 class="doc-h2">2. 🔐 Auth Logic</h2>
+<p class="doc-p">Everything that handles the login and signup form:</p>
+<li class="doc-li">handleSubmit() — runs when you click &quot;LET&#x27;S START!&quot; or &quot;LET&#x27;S EAT!&quot;</li>
+<li class="doc-li">In Sign Up mode: validates all fields, creates a user object, saves it to localStorage, goes to the app</li>
+<li class="doc-li">In Sign In mode: finds your account in localStorage, checks the password, logs you in</li>
+<li class="doc-li">toggleMode() — switches between Sign Up and Sign In, swapping labels and showing/hiding the Name+Email fields</li>
+<li class="doc-li">showMsg() / hideMsg() — shows the green success box or red error box</li>
+<li class="doc-li">showErr() / clearErrors() — shows red error text under a specific input field</li>
+<div class="info-row"><span class="info-icon">💾</span><span class="info-text">localStorage: Your browser has a tiny built-in database called localStorage. MealMate stores your account there. It&#x27;s like a sticky note the website leaves on your computer. It stays even after you close the browser. Key: &quot;mealmate_current_user&quot; = your profile. Key: &quot;mm_accounts&quot; = all accounts ever created.</span></div>
+<span id="meals"></span>
+<h2 class="doc-h2">3. 📊 The MEALS Array</h2>
+<p class="doc-p">This is the biggest piece of data in the whole file. It&#x27;s a list (array) of over 80+ Filipino meal objects. Each meal looks like this:</p>
+<p class="doc-p">{ name: &quot;Sinigang na Baboy + Rice&quot;,</p>
+<p class="doc-p">price: 150,</p>
+<p class="doc-p">calories: &quot;550-600 kcal&quot;,</p>
+<p class="doc-p">protein: 28,</p>
+<p class="doc-p">carbs: 65,</p>
+<p class="doc-p">fat: 14,</p>
+<p class="doc-p">why: &quot;High protein, filling, budget-friendly&quot;,</p>
+<p class="doc-p">ingredients: &quot;Pork, kangkong, tomatoes, rice&quot;,</p>
+<p class="doc-p">recipe: &quot;Boil pork with tamarind broth...&quot;,</p>
+<p class="doc-p">goal: &quot;lose&quot;,</p>
+<p class="doc-p">image: &quot;PNGS/1.jpg&quot; }</p>
+<p class="doc-p">Meals are grouped by goal: &quot;lose&quot; (weight loss), &quot;maintain&quot; (stay the same), &quot;gain&quot; (muscle building). When the calculator runs, it filters this list by goal AND budget to find meals that match you.</p>
+<div class="donkey-box">🐴 <strong>Donkey Says:</strong> Donkey explanation: The MEALS array is the recipe book. The calculator is the chef who looks at your body stats and budget, then opens the recipe book to a matching page.</div>
+<span id="bmi"></span>
+<h2 class="doc-h2">4. 🧮 The BMI Calculator</h2>
+<p class="doc-p">The calculate() function is the heart of the app. When you click CALCULATE:</p>
+<li class="doc-li">Step 1 — reads your inputs: weight, height, age, gender, activity level, goal, budget</li>
+<li class="doc-li">Step 2 — calculates BMI: weight ÷ (height in meters)²</li>
+<li class="doc-li">Step 3 — determines BMI category: Underweight / Normal / Overweight / Obese</li>
+<li class="doc-li">Step 4 — calculates BMR (how many calories your body burns at rest) using the Mifflin-St Jeor formula</li>
+<li class="doc-li">Step 5 — calculates TDEE (total daily calories) by multiplying BMR × activity multiplier</li>
+<li class="doc-li">Step 6 — adjusts target calories: -500 for lose, same for maintain, +300 for gain</li>
+<li class="doc-li">Step 7 — calculates macros: protein, carbs, fat in grams</li>
+<li class="doc-li">Step 8 — filters the MEALS array by goal + budget, picks random meals for breakfast/lunch/dinner</li>
+<li class="doc-li">Step 9 — generates a full 7-day meal plan</li>
+<li class="doc-li">Step 10 — renders everything as HTML into the results div</li>
+<div class="two-col">
+  <div class="col-card">📐 BMI Formula<br>weight(kg) ÷ height(m)²<br>Example: 60kg ÷ (1.65m)² = 22.0</div>
+  <div class="col-card">🔥 BMR Formula (Male)<br>10×weight + 6.25×height − 5×age + 5<br>(Mifflin-St Jeor equation)</div>
+</div>
+<div class="two-col">
+  <div class="col-card">⚡ TDEE Formula<br>BMR × activity multiplier<br>(1.2 = sedentary, 1.9 = athlete)</div>
+  <div class="col-card">🎯 Calorie Targets<br>Lose: TDEE − 500 kcal/day<br>Maintain: TDEE<br>Gain: TDEE + 300 kcal/day</div>
+</div>
+<span id="gallery"></span>
+<h2 class="doc-h2">5. 🖼️ The Food Gallery</h2>
+<p class="doc-p">buildGallery() creates a grid of 45 Filipino food photos from the PNGS/ folder (files 1.jpg through 45.jpg). Each photo is paired with a meal name and emoji from the galMeals list.</p>
+<li class="doc-li">When you click any photo, openModal() runs — it shows a popup with the meal name and description</li>
+<li class="doc-li">The popup (modal) has a dark blurred overlay behind it</li>
+<li class="doc-li">&quot;Got it! 👍&quot; button calls closeModal() which removes the &quot;on&quot; class, hiding the popup</li>
+<li class="doc-li">Clicking outside the popup also closes it</li>
+<div class="donkey-box">🐴 <strong>Donkey Says:</strong> Donkey explanation: The gallery is a photo wall. Each photo is pinned with a label. Click a photo, a frame pops out showing details. Click anywhere outside, the frame goes back on the wall.</div>
+<span id="particles"></span>
+<h2 class="doc-h2">6. ✨ The Particle System</h2>
+<p class="doc-p">Floating food emojis (🍚 🍗 🥦 🍜 etc.) drift upward in the background. Here&#x27;s how it works:</p>
+<li class="doc-li">initParticles() — creates 15 emoji divs, gives each one a random position, size, speed, and emoji</li>
+<li class="doc-li">Each particle uses a CSS animation (floatUp) that moves it from the bottom of the screen to the top, then loops</li>
+<li class="doc-li">Opacity is fixed at 13% — subtle enough to be decorative, not distracting</li>
+<li class="doc-li">applyParticleVisibility() — particles only show in certain sections: Auth page, BMI section, Gallery, Features</li>
+<li class="doc-li">toggleParticles() — the ✨ Effects button turns them on or off. Choice is saved to localStorage</li>
+<div class="donkey-box">🐴 <strong>Donkey Says:</strong> Donkey explanation: Particles are like dust floating in sunlight. The website decides which rooms have sunlight (sections where particles show) and which don&#x27;t (hero, stats, footer).</div>
+<span id="darkmode"></span>
+<h2 class="doc-h2">7. 🌙 Dark Mode</h2>
+<p class="doc-p">toggleDarkMode() is a global function (accessible everywhere on the page). Here&#x27;s what it does in one click:</p>
+<li class="doc-li">Checks if data-theme=&quot;dark&quot; is currently set on the &lt;html&gt; element</li>
+<li class="doc-li">Flips it: dark → light, or light → dark</li>
+<li class="doc-li">Updates the button label (Dark ↔ Light)</li>
+<li class="doc-li">Saves the choice to localStorage key &quot;mm-theme&quot;</li>
+<p class="doc-p">The CSS in mealmate.css has rules for [data-theme=&quot;dark&quot;] that change background colors, text colors, card colors, and border colors throughout the whole site. When the attribute is set, all those rules activate at once.</p>
+<div class="donkey-box">🐴 <strong>Donkey Says:</strong> Donkey explanation: Dark mode is a light switch on the &lt;html&gt; tag. CSS is watching that switch. The moment it flips, every element on the page changes its outfit to a dark one — because CSS already prepared both outfits in advance.</div>
+<span id="profile"></span>
+<h2 class="doc-h2">8. 👤 User Profile &amp; Dropdown</h2>
+<p class="doc-p">After login, loadUserProfile() reads your saved account from localStorage and fills in:</p>
+<li class="doc-li">Your initials in the circular avatar button (e.g., &quot;JR&quot; for John Ravendionson)</li>
+<li class="doc-li">Your full name and email in the navbar pill</li>
+<li class="doc-li">Your first name in the &quot;Welcome, [Name]!&quot; greeting on the BMI section</li>
+<p class="doc-p">Clicking the avatar opens a dropdown menu with 4 options: View Profile, Edit Profile, Settings, and Logout. The dropdown closes if you click anywhere else on the page.</p>
+<div class="info-row"><span class="info-icon">⚠️</span><span class="info-text">Coming soon: &quot;Edit Profile&quot; and &quot;Settings&quot; both show an alert saying &quot;coming soon!&quot; — these features are not built yet.</span></div>
+<span id="ticker"></span>
+<h2 class="doc-h2">9. 📣 The Ticker Banner</h2>
+<p class="doc-p">The scrolling text strip between the hero and the BMI section. buildTicker() creates it by:</p>
+<li class="doc-li">Taking a list of 7 items: FOOD, BUDGETING, GOALS, FILIPINO MEALS, SMART MACROS, WEEKLY PLANS, MORE EASIER!</li>
+<li class="doc-li">Duplicating that list twice and inserting it into the ticker-track div</li>
+<li class="doc-li">CSS animates the track sliding left continuously — when it reaches the end, it&#x27;s back at the start (seamless loop)</li>
+<li class="doc-li">Hovering over it pauses the animation</li>
+<span id="email"></span>
+<h2 class="doc-h2">10. 📧 Email Export</h2>
+<p class="doc-p">After the weekly meal plan is generated, there&#x27;s an email field and a &quot;Send to Gmail&quot; button. sendToGmail() creates a mailto: link with your full 7-day plan as the email body. It opens your default email app pre-filled. This does NOT send the email automatically — it just opens your email app.</p>
+<span id="localstorage"></span>
+<div class="sec-header">
+  <div class="sec-icon">💾  LOCALSTORAGE</div>
+  <div class="sec-sub">The website&#x27;s memory — how data is saved</div>
+</div>
+<p class="doc-p">localStorage is a built-in browser feature. Think of it as a notepad your browser keeps for each website. MealMate uses 4 keys:</p>
+<table class="data-table"><tr><th>Key</th><th>Example Value</th><th>What it stores</th></tr><tr><td>mealmate_current_user</td><td>{name: &quot;Juan&quot;}</td><td>The logged-in user&#x27;s full profile object</td></tr><tr><td>mm_accounts</td><td>[{...}, {...}]</td><td>All accounts ever created on this browser</td></tr><tr><td>mm_remember</td><td>&quot;juandelacruz&quot;</td><td>Username to pre-fill if &quot;Remember me&quot; was checked</td></tr><tr><td>mm-theme</td><td>&quot;dark&quot;</td><td>Whether dark mode is on. Missing = light mode</td></tr><tr><td>mm_particles_on</td><td>&quot;0&quot;</td><td>Whether particles are off. Missing = particles on</td></tr></table>
+<div class="info-row"><span class="info-icon">🔍</span><span class="info-text">How to see it: Open your browser, press F12 to open DevTools, click &quot;Application&quot; tab, then &quot;Local Storage&quot; on the left. You&#x27;ll see all the keys MealMate has saved.</span></div>
+<span id="features"></span>
+<div class="sec-header">
+  <div class="sec-icon">✅  FEATURE STATUS</div>
+  <div class="sec-sub">What works, what&#x27;s coming soon</div>
+</div>
+<table class="data-table"><tr><th></th><th>Feature</th><th>Notes</th></tr><tr><td>✅</td><td>Sign Up / Sign In</td><td>Fully works. Saved to localStorage.</td></tr><tr><td>✅</td><td>Remember Me</td><td>Pre-fills username on next visit.</td></tr><tr><td>✅</td><td>Dark Mode</td><td>Works on both auth and app pages.</td></tr><tr><td>✅</td><td>Particle Effects</td><td>Toggle-able. Shows only in select sections.</td></tr><tr><td>✅</td><td>BMI Calculator</td><td>Calculates BMI, BMR, TDEE, macros.</td></tr><tr><td>✅</td><td>Meal Recommendations</td><td>Filters by goal + budget from 80+ meals.</td></tr><tr><td>✅</td><td>Weekly Meal Plan</td><td>Full 7-day plan, 3 meals per day.</td></tr><tr><td>✅</td><td>Email Export</td><td>Opens email app with plan as body text.</td></tr><tr><td>✅</td><td>Food Gallery</td><td>Grid of 45 Filipino dish photos.</td></tr><tr><td>✅</td><td>Gallery Modal</td><td>Click any photo → popup with dish info.</td></tr><tr><td>✅</td><td>Scroll Navigation</td><td>Navbar links scroll to sections smoothly.</td></tr><tr><td>✅</td><td>Profile Dropdown</td><td>Shows name, email, logout button.</td></tr><tr><td>✅</td><td>Logout</td><td>Clears session, returns to login page.</td></tr><tr><td>✅</td><td>Scrolling Ticker</td><td>Loops 7 keywords continuously.</td></tr><tr><td>✅</td><td>Scroll Reveal Animations</td><td>Elements fade in as you scroll down.</td></tr><tr><td>✅</td><td>Mobile Responsive</td><td>Tested at 768px and 480px breakpoints.</td></tr><tr><td>🚧</td><td>Edit Profile</td><td>Shows &quot;coming soon&quot; alert.</td></tr><tr><td>🚧</td><td>Settings Page</td><td>Shows &quot;coming soon&quot; alert.</td></tr><tr><td>🚧</td><td>Password Reset</td><td>Shows &quot;coming soon&quot; alert.</td></tr><tr><td>🚧</td><td>Real Backend / Database</td><td>Currently uses localStorage only. Accounts exist only in that specific browser.</td></tr></table>
+<span id="glossary"></span>
+<div class="sec-header">
+  <div class="sec-icon">🐴  THE DONKEY GLOSSARY</div>
+  <div class="sec-sub">Tech terms explained without tech words</div>
+</div>
+<div class="two-col">
+  <div class="col-card">HTML</div>
+  <div class="col-card">The bones. Gives the page its structure — what goes where.</div>
+</div>
+<div class="info-row"><span class="info-icon">CSS</span><span class="info-text">The clothes. Makes everything look good — colors, sizes, fonts.</span></div>
+<div class="two-col">
+  <div class="col-card">JavaScript</div>
+  <div class="col-card">The brain. Makes things actually DO stuff — calculations, clicks, saving data.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">localStorage</div>
+  <div class="col-card">A sticky note in your browser. Saves data even after you close the tab.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Function</div>
+  <div class="col-card">A named set of instructions. &quot;calculate()&quot; means: run all the math steps.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Array</div>
+  <div class="col-card">A list. MEALS is a list of 80+ meal objects.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Object</div>
+  <div class="col-card">A thing with properties. A meal object has name, price, calories, goal, etc.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Event Listener</div>
+  <div class="col-card">A guard waiting for something to happen. &quot;When button is clicked, run this.&quot;</div>
+</div>
+<div class="info-row"><span class="info-icon">DOM</span><span class="info-text">The live version of the HTML that JavaScript can change. Like editing a document while reading it.</span></div>
+<div class="two-col">
+  <div class="col-card">Class</div>
+  <div class="col-card">A label you put on an HTML element so CSS or JS can find it. Like a name tag.</div>
+</div>
+<div class="info-row"><span class="info-icon">ID</span><span class="info-text">A unique label. Only one element on the page can have a specific ID.</span></div>
+<div class="two-col">
+  <div class="col-card">z-index</div>
+  <div class="col-card">The stack order. Higher number = on top. Particles are z-index 2. The modal is z-index 9999.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Dark mode</div>
+  <div class="col-card">Putting data-theme=&quot;dark&quot; on the &lt;html&gt; tag. CSS watches for it and changes colors.</div>
+</div>
+<div class="info-row"><span class="info-icon">BMI</span><span class="info-text">Body Mass Index. A number that tells you if your weight is healthy for your height.</span></div>
+<div class="info-row"><span class="info-icon">BMR</span><span class="info-text">Basal Metabolic Rate. Calories your body burns doing absolutely nothing (just breathing and existing).</span></div>
+<div class="two-col">
+  <div class="col-card">TDEE</div>
+  <div class="col-card">Total Daily Energy Expenditure. How many calories you actually burn in a full day with your activity level.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Macros</div>
+  <div class="col-card">Protein, carbs, and fat. The three food groups your body needs. Measured in grams.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Modal</div>
+  <div class="col-card">A popup that appears on top of the page. Click outside or &quot;Got it!&quot; to close it.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Particle</div>
+  <div class="col-card">A floating emoji that drifts upward in the background.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Ticker</div>
+  <div class="col-card">The scrolling text strip that loops keywords horizontally.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Scallop</div>
+  <div class="col-card">The wavy/bumpy bottom edge of the navbar. Made with CSS radial-gradient.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">reveal</div>
+  <div class="col-card">A CSS class. Elements with this class are invisible at first, then fade in when scrolled into view.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">IntersectionObserver</div>
+  <div class="col-card">A browser tool that watches if an element is visible on screen. Used for reveal animations.</div>
+</div>
+<div class="two-col">
+  <div class="col-card">Breakpoint</div>
+  <div class="col-card">A screen width where the layout changes. MealMate changes at 768px (tablet) and 480px (small phone).</div>
+</div>
+<div class="sec-header">
+  <div class="sec-icon">🐴  You now know MealMate.</div>
+  <div class="sec-sub">One HTML file. Four CSS/JS files. One goal:</div>
+</div>
+  </main>
+</div>
+
+<style>
+  html { scroll-behavior: smooth; }
+  .toc-link.active {
+    background: #fdeaea;
+    color: var(--red);
+    font-weight: 800;
+    border-left: 3px solid var(--red);
+    padding-left: 7px;
+  }
+</style>
+<script>
+  // Active TOC link highlighting
+  const sections = document.querySelectorAll('span[id], div.sec-header[id], h2[id]');
+  const tocLinks = document.querySelectorAll('.toc-link');
+
+  const idToLink = {};
+  tocLinks.forEach(link => {
+    const id = link.getAttribute('href').slice(1);
+    idToLink[id] = link;
+  });
+
+  // Use spans as scroll targets
+  const targets = Array.from(document.querySelectorAll('span[id]'));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(l => l.classList.remove('active'));
+        const link = idToLink[entry.target.id];
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px', threshold: 0 });
+
+  targets.forEach(t => observer.observe(t));
+</script>
+</body>
+</html>
